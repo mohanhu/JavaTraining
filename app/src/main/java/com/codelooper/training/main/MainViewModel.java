@@ -10,9 +10,11 @@ import androidx.lifecycle.ViewModel;
 import com.codelooper.training.feature.train.domain.model.MovieListResponseItem;
 import com.codelooper.training.feature.train.domain.repository.MainRepository;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import javax.inject.Inject;
 
@@ -22,7 +24,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 public class MainViewModel extends ViewModel {
 
     private final MainRepository mainRepository;
-
 
     //IO
     private final ExecutorService ioExecutor =
@@ -55,14 +56,37 @@ public class MainViewModel extends ViewModel {
     public MainViewModel(MainRepository mainRepository) {
         this.mainRepository = mainRepository;
 
-        loadData();
-
+        apiCall();
     }
 
-    private void loadData() {
+    private void apiCall() {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
 
+        Future<List<String>> future = executor.submit(
+                () -> Arrays.asList(
+                        loadData(2000),
+                        loadData(3000)
+                )
+        );
+
+        ioExecutor.execute(() -> {
+            try {
+                List<String> results = future.get();
+                System.out.println("MainViewModel results: " + results);
+            } catch (Exception e) {
+                System.out.println("MainViewModel results: " + e);
+                e.printStackTrace();
+            }
+            finally {
+                executor.shutdown();
+            }
+        });
     }
 
+    private String loadData(int millis) throws InterruptedException {
+        Thread.sleep(millis);
+        return "Success" + millis;
+    }
 
     @Override
     protected void onCleared() {

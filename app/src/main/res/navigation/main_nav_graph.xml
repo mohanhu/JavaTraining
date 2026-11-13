@@ -15,4 +15,9 @@
         android:name="com.codelooper.training.feature.home.presentation.MovieDetailFragment"
         android:label="fragment_movie_detail"
         tools:layout="@layout/fragment_movie_detail" />
+    <fragment
+        android:id="@+id/uploadFragment"
+        android:name="com.codelooper.training.feature.upload.presentation.UploadFragment"
+        android:label="fragment_upload"
+        tools:layout="@layout/fragment_upload" />
 </navigation>

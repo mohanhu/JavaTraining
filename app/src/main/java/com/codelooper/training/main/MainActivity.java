@@ -1,9 +1,16 @@
 package com.codelooper.training.main;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +24,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.codelooper.training.R;
 import com.codelooper.training.databinding.ActivityMainBinding;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -55,12 +63,47 @@ public class MainActivity extends AppCompatActivity {
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
-        setUpNavigation(binding,navController);
+        setUpNavigation(binding, navController);
 
         bindState(
                 binding,
                 viewModel
         );
+
+        bindNotificationPermission();
+    }
+
+    private void bindNotificationPermission() {
+        ActivityResultLauncher<String> notificationPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                    if (isGranted) {
+                        // FCM SDK (and your app) can post notifications.
+                    } else {
+                        showNotificationPermissionDialog();
+                    }
+                }
+        );
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (this.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+    }
+
+    private void showNotificationPermissionDialog() {
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notification_permission_title)
+                .setMessage(R.string.notification_permission_message)
+                .setPositiveButton(R.string.allow, (dialog, which) -> {
+                    Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> {
+                    dialog.dismiss();
+                })
+                .show();
     }
 
     private void observeKeyboard(
@@ -77,7 +120,7 @@ public class MainActivity extends AppCompatActivity {
 
                     System.out.println("isKeyboardVisible: " + isKeyboardVisible);
 
-                    if (navController!=null){
+                    if (navController != null) {
                         int destinationId = Objects.requireNonNull(navController.getCurrentDestination()).getId();
                         boolean isBottomNavVisible = binding.bottomNavigationView.getMenu().findItem(destinationId) != null;
 
@@ -113,6 +156,10 @@ public class MainActivity extends AppCompatActivity {
 
                 if (itemId == R.id.homeFragment) {
                     finalNavController.navigate(R.id.homeFragment);
+                    return true;
+                }
+                if (itemId == R.id.uploadFragment) {
+                    finalNavController.navigate(R.id.uploadFragment);
                     return true;
                 }
 

@@ -17,8 +17,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-//        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunner = "com.codelooper.training.core.HiltAndroidRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+//        testInstrumentationRunner = "com.codelooper.training.core.HiltAndroidRunner"
     }
 
     buildTypes {
@@ -40,6 +40,13 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("com.google.dagger:hilt-android:${libs.versions.hilt.get()}")
+        force("com.google.dagger:hilt-compiler:${libs.versions.hilt.get()}")
     }
 }
 
@@ -71,14 +78,17 @@ dependencies {
     androidTestImplementation(libs.fragment.testing)
 
     // Hilt Android testing support
-    androidTestImplementation("com.google.dagger:hilt-android-testing:2.56")
-    androidTestAnnotationProcessor("com.google.dagger:hilt-android-compiler:2.56")
+    androidTestImplementation(libs.hilt.testing)
+    androidTestAnnotationProcessor(libs.hilt.compiler)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
 
     //Hilt
     implementation(libs.hilt.android)
     annotationProcessor(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.work)
+    annotationProcessor(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.work.runtime)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
@@ -101,4 +111,6 @@ dependencies {
     annotationProcessor("androidx.room:room-compiler:2.8.4")
 
     debugImplementation ("com.squareup.leakcanary:leakcanary-android:2.14")
+
+
 }

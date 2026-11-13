@@ -6,4 +6,9 @@
         android:checked="true"
         android:title="@string/movies" />
 
+    <item android:id="@+id/uploadFragment"
+        android:icon="@android:drawable/arrow_down_float"
+        android:checked="false"
+        android:title="@string/upload" />
+
 </menu>
