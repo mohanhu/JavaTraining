@@ -41,9 +41,9 @@ public class UploadWorker extends CoroutineWorker {
     @Override
     public Object doWork(@NonNull Continuation<? super Result> continuation) {
 
-        boolean isCompressed = getInputData().getBoolean("is_Cancel", true);
+        boolean isCompressed = getInputData().getBoolean("is_Cancel", false);
 
-        if (isCompressed) {
+        if (!isCompressed) {
             showNotification("Uploading...");
 
             try {
@@ -53,6 +53,13 @@ public class UploadWorker extends CoroutineWorker {
                 int total = 100;
 
                 while (progress<total) {
+
+                    if (isStopped()) {
+                        Thread.currentThread().interrupt();
+                        notificationManager.cancel(1);
+                        return Result.failure();
+                    }
+
                     progress += 10;
                     Thread.sleep(1000);
                     showNotification("Uploading... " + progress + "%");
@@ -65,12 +72,13 @@ public class UploadWorker extends CoroutineWorker {
             } catch (InterruptedException e) {
 
                 Thread.currentThread().interrupt();
-
                 notificationManager.cancel(1);
                 return Result.success();
             }
         }
         else {
+            Thread.currentThread().interrupt();
+            notificationManager.cancel(1);
             return Result.failure();
         }
     }

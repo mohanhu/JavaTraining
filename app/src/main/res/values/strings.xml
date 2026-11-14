@@ -12,4 +12,5 @@
     <string name="notification_permission_title">Notification Permission</string>
     <string name="notification_permission_message">Allow notification permission to receive important updates.</string>
     <string name="notification_settings">Notification Settings</string>
+    <string name="picker">Picker</string>
 </resources>

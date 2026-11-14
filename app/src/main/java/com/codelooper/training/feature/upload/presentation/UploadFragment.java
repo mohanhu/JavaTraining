@@ -1,11 +1,15 @@
 package com.codelooper.training.feature.upload.presentation;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -15,23 +19,43 @@ import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import com.codelooper.training.databinding.FragmentUploadBinding;
+import com.codelooper.training.feature.upload.FileStorageManager;
+import com.codelooper.training.feature.upload.data.model.FileMetadata;
 import com.codelooper.training.feature.upload.worker.UploadWorker;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class UploadFragment extends Fragment {
 
-
     private FragmentUploadBinding binding;
+    
+    @Inject
+    FileStorageManager fileStorageManager;
 
     private WorkManager workManager ;
+    
+    private final String TAG = "UploadFragment";
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
+            registerForActivityResult(
+                    new ActivityResultContracts.PickVisualMedia(),
+                    uri -> {
+                        if (uri != null) {
+                            handleSelectedImage(uri);
+                        }
+                    }
+            );
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -94,6 +118,13 @@ public class UploadFragment extends Fragment {
                 ).show();
             }
         });
+
+        binding.pick.setOnClickListener(v-> {
+            photoPicker.launch(new PickVisualMediaRequest.Builder()
+                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                    .build()
+            );
+        });
     }
 
     private void startUpload() {
@@ -136,9 +167,9 @@ public class UploadFragment extends Fragment {
     private boolean isRunning() {
         try {
             List<WorkInfo> workInfo = workManager.getWorkInfosForUniqueWork(UploadWorker.TAG).get();
-            System.out.println("Upload State: isRunning " + workInfo.isEmpty());
+            System.out.println(TAG+"Upload State: isRunning " + workInfo.isEmpty());
             if (workInfo == null || workInfo.isEmpty()) return false;
-            System.out.println("Upload State: isRunning " + workInfo.get(0).getState());
+            System.out.println(TAG+"Upload State: isRunning " + workInfo.get(0).getState());
             return workInfo.stream().anyMatch(
                     work -> work.getState() == WorkInfo.State.RUNNING || work.getState() == WorkInfo.State.ENQUEUED
             );
@@ -172,7 +203,7 @@ public class UploadFragment extends Fragment {
 
             WorkInfo workInfo = workInfos.get(0);
 
-            System.out.println("Upload State: " + workInfo.getState());
+            System.out.println(TAG+"Upload State: " + workInfo.getState());
 
             if (workInfo.getState().isFinished()) {
                 stopListening();
@@ -185,6 +216,25 @@ public class UploadFragment extends Fragment {
         if (uploadObserver != null) {
             workManager.getWorkInfosByTagLiveData(UploadWorker.TAG).removeObserver(uploadObserver);
             uploadObserver = null;
+        }
+    }
+
+    private void handleSelectedImage(Uri uri) {
+
+        try {
+
+            FileMetadata metadata =
+                    fileStorageManager.copyUriToTempFile(uri);
+
+            System.out.println(TAG+"Original Name: " + metadata.getOriginalFileName());
+            System.out.println(TAG+"Stored Name: " + metadata.getStoredFileName());
+            System.out.println(TAG+"Extension: " + metadata.getExtension());
+            System.out.println(TAG+"Mime Type: " + metadata.getMimeType());
+            System.out.println(TAG+"File Path: " + metadata.getAbsolutePath());
+            System.out.println(TAG+"File Size: " + metadata.getSize());
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
