@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = MainActivity.class.getSimpleName();
 
     // ❌ Intentional memory leak
-    private static MainActivity leakedActivity;
+//    private static MainActivity leakedActivity;
 
     private MainViewModel viewModel;
 
@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        leakedActivity = this;
+//        leakedActivity = this;
 
         EdgeToEdge.enable(this);
 

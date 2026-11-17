@@ -21,6 +21,7 @@ import androidx.work.WorkManager;
 import com.codelooper.training.databinding.FragmentUploadBinding;
 import com.codelooper.training.feature.upload.FileStorageManager;
 import com.codelooper.training.feature.upload.data.model.FileMetadata;
+import com.codelooper.training.feature.upload.worker.DownloadWorker;
 import com.codelooper.training.feature.upload.worker.UploadWorker;
 
 import org.jspecify.annotations.NonNull;
@@ -132,13 +133,13 @@ public class UploadFragment extends Fragment {
         Data data = new Data.Builder()
                 .build();
 
-        OneTimeWorkRequest worker = new OneTimeWorkRequest.Builder(UploadWorker.class)
+        OneTimeWorkRequest worker = new OneTimeWorkRequest.Builder(DownloadWorker.class)
                 .setInputData(data)
-                .addTag(UploadWorker.TAG)
+                .addTag(DownloadWorker.TAG)
                 .build();
 
         workManager.enqueueUniqueWork(
-                UploadWorker.TAG,
+                DownloadWorker.TAG,
                 androidx.work.ExistingWorkPolicy.REPLACE,
                 worker);
 
